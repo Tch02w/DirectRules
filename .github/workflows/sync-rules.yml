@@ -1,0 +1,134 @@
+name: Sync Direct Rules
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Direct.yaml'
+      - '.github/workflows/sync-rules.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-direct-rules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install PyYAML
+
+      - name: Convert Direct.yaml to Direct.lsr
+        run: |
+          python <<'PY'
+          import yaml
+          from pathlib import Path
+          from collections import Counter
+
+          source = Path("Direct.yaml")
+          target = Path("Direct.lsr")
+
+          text = source.read_text(encoding="utf-8-sig")
+          data = yaml.safe_load(text)
+
+          if not isinstance(data, dict):
+              raise ValueError("Invalid YAML format")
+
+          rules = data.get("payload")
+
+          if not isinstance(rules, list) or not rules:
+              raise ValueError("Missing or empty payload")
+
+          supported = {
+              "DOMAIN",
+              "DOMAIN-SUFFIX",
+              "DOMAIN-KEYWORD"
+          }
+
+          output = []
+          converted = []
+          previous_type = None
+          counts = Counter()
+
+          for line in text.splitlines():
+              line = line.strip()
+
+              if not line or line == "payload:":
+                  continue
+
+              # 保留原始分组注释
+              if line.startswith("#"):
+                  if output and output[-1] != "":
+                      output.append("")
+                  output.append(line)
+                  continue
+
+              if not line.startswith("- "):
+                  raise ValueError(f"Invalid line: {line}")
+
+              rule = line[2:].strip()
+              parts = rule.split(",")
+
+              if len(parts) != 2 or not parts[1].strip():
+                  raise ValueError(f"Invalid rule: {rule}")
+
+              rule_type = parts[0]
+
+              if rule_type not in supported:
+                  raise ValueError(f"Unsupported rule: {rule}")
+
+              # 自动生成规则类型标题
+              if rule_type != previous_type:
+                  if output and output[-1] != "":
+                      output.append("")
+                  output.append(f"# {rule_type}")
+                  previous_type = rule_type
+
+              output.append(rule)
+              converted.append(rule)
+              counts[rule_type] += 1
+
+          # 校验转换前后的规则内容和顺序
+          if converted != rules:
+              raise ValueError("Rule verification failed")
+
+          result = "\n".join(output) + "\n"
+
+          target.write_text(result, encoding="utf-8")
+
+          print("Conversion successful")
+          print(f"Total: {len(converted)}")
+
+          for key, value in counts.items():
+              print(f"{key}: {value}")
+          PY
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add Direct.lsr
+
+          if git diff --cached --quiet; then
+            echo "No changes, skipping commit."
+          else
+            git commit -m "Auto sync Direct.lsr from Direct.yaml"
+            git push origin HEAD:main
+          fi
