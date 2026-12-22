@@ -1,0 +1,41 @@
+# DOMAIN-KEYWORD
+DOMAIN-KEYWORD,cnki
+DOMAIN-KEYWORD,huya
+DOMAIN-KEYWORD,xjtu
+DOMAIN-KEYWORD,intel
+DOMAIN-KEYWORD,autodesk
+DOMAIN-KEYWORD,readest
+
+# DOMAIN-SUFFIX
+DOMAIN-SUFFIX,edu.cn
+DOMAIN-SUFFIX,elsevier.com
+DOMAIN-SUFFIX,pdf.sciencedirectassets.com
+DOMAIN-SUFFIX,sciencedirect.com
+DOMAIN-SUFFIX,scopus.com
+DOMAIN-SUFFIX,relx.com
+DOMAIN-SUFFIX,webofscience.com
+DOMAIN-SUFFIX,clarivate.com
+DOMAIN-SUFFIX,endnote.com
+DOMAIN-SUFFIX,incites.com
+DOMAIN-SUFFIX,springer.com
+DOMAIN-SUFFIX,wiley.com
+DOMAIN-SUFFIX,jstor.org
+DOMAIN-SUFFIX,ieee.org
+DOMAIN-SUFFIX,tandfonline.com
+DOMAIN-SUFFIX,acm.org
+DOMAIN-SUFFIX,proquest.com
+DOMAIN-SUFFIX,oxfordacademic.com
+DOMAIN-SUFFIX,cambridge.org
+DOMAIN-SUFFIX,asce.org
+DOMAIN-SUFFIX,ascelibrary.org
+DOMAIN-SUFFIX,kujiale.com
+DOMAIN-SUFFIX,hub.atk.pro
+DOMAIN-SUFFIX,immersivetranslate.com
+DOMAIN-SUFFIX,ts.net
+DOMAIN-SUFFIX,mdpi.com
+
+# 555dy
+DOMAIN-SUFFIX,wuwusync.com
+DOMAIN-SUFFIX,555ep.me
+DOMAIN-SUFFIX,55dy92.com
+DOMAIN-SUFFIX,55wumap.com
